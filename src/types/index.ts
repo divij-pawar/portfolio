@@ -90,3 +90,13 @@ export interface SubstackPost {
   excerpt: string;
   image?: string;
 }
+
+/* Shapes of the one-file-per-item entries under src/content/. The loader in
+   src/data/portfolioData.ts adds `id` from the filename, and sorts projects
+   and skill groups by `order`. */
+export type ProjectEntry = Omit<Project, 'id'> & { order: number };
+export type ExperienceEntry = Omit<Experience, 'id'>;
+export type EducationEntry = Omit<Education, 'id'>;
+export type SkillEntry = Skill & { order: number };
+/** `order` ranks a repo within its group; lower comes first. */
+export type ArchiveEntry = ArchiveItem & { order?: number };
