@@ -60,6 +60,9 @@ export const experience: Experience[] = [
       "A live tracing system that records every model call, tool call, and search in the order it happened. The review UI is React and TypeScript with 107 frontend automated tests, and it streams in real time across multiple concurrent agents.",
     ],
     stack: ["Python", "FastAPI", "LangChain", "Claude Code", "React", "TypeScript"],
+    links: [
+      { label: "Mycroft accountability layer", href: "https://github.com/divij-pawar/mycroft-accountability" },
+    ],
   },
   {
     id: "exp2",
@@ -122,11 +125,11 @@ export const experience: Experience[] = [
 export const skills: Skill[] = [
   {
     category: "Languages",
-    items: ["Python", "Go", "Java", "TypeScript", "JavaScript (Node.js)", "SQL (PostgreSQL, MySQL)", "C", "C++"],
+    items: ["Python", "Go", "Java", "TypeScript", "JavaScript (Node.js)", "SQL (PostgreSQL, MySQL)", "C", "C++", "Kotlin"],
   },
   {
     category: "AI & LLM systems",
-    items: ["LangChain", "LangSmith", "MCP", "RAG", "pgvector", "Chroma", "Voyage AI embeddings", "Whoosh", "Claude / Gemini / Llama / Qwen", "OpenRouter", "Hermes Agent", "Multi-agent orchestration", "PyTorch", "Hugging Face Transformers", "PEFT / LoRA", "scikit-learn"],
+    items: ["LangChain", "LangSmith", "MCP", "RAG", "pgvector", "Chroma", "Voyage AI embeddings", "Whoosh", "Claude / Gemini / Llama / Qwen", "OpenRouter", "Ollama", "Hermes Agent", "Multi-agent orchestration", "PyTorch", "Hugging Face Transformers", "PEFT / LoRA", "scikit-learn"],
   },
   {
     category: "Backend & systems",
@@ -138,7 +141,7 @@ export const skills: Skill[] = [
   },
   {
     category: "Cloud & DevOps",
-    items: ["AWS (RDS, EKS, MSK, ElastiCache, ECS Fargate, ALB, CloudFront, Lambda, DynamoDB, Amplify, S3)", "GCP Cloud Run", "Kubernetes", "KEDA", "Terraform", "Docker", "GitHub Actions", "Prometheus", "Grafana", "k6", "Neon Postgres"],
+    items: ["AWS (RDS, EKS, MSK, ElastiCache, ECS Fargate, ALB, CloudFront, S3)", "GCP Cloud Run", "Kubernetes", "KEDA", "Terraform", "Docker", "GitHub Actions", "Prometheus", "Grafana", "k6", "Neon Postgres"],
   },
   {
     category: "Enterprise & data",
@@ -147,6 +150,54 @@ export const skills: Skill[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    id: "mycroft",
+    title: "Mycroft Accountability Layer: Verifying AI Agent Output",
+    shortTitle: "Mycroft accountability",
+    category: "Agent reliability",
+    description:
+      "A verification layer that wraps LLM agents in a strict output contract, checks two agents' figures against SEC filings, and stops at a human decision gate when they disagree.",
+    fullDescription:
+      "LLM agents fail quietly: a malformed answer, an invented figure, two agents that disagree and nobody notices. This layer wraps agents in a strict output contract that retries or halts, runs two agents on the same SEC filings and compares their figures one by one, and stops at a human decision gate when they disagree, keeping an append-only record of every attempt and decision. It is the verification layer for the open-source Mycroft platform and the core of my work at Humanitarians.ai.",
+    results: [
+      "A retry-then-halt loop around every agent attempt: a failed answer gets one corrective directive, and a run that still fails halts instead of passing bad output on. Every attempt is kept.",
+      "Two agents on different models and lenses read the same EDGAR XBRL facts. Each figure is marked MATCH, MISMATCH, ONE_SIDED or UNCORROBORATED, and accounting checks (balance sheet balances, basic EPS at or above diluted EPS) test the filing itself.",
+      "A disputed figure, a failed hard check or differing grades opens a decision gate. A decision needs a named reviewer and at least 20 characters of reasoning, and is appended to a table SQLite refuses to update or delete.",
+      "Investor-scope reads withhold disputed values until a person decides, and every figure can be shown inside the filing through its inline-XBRL tag.",
+      "The code is layered with a one-way dependency rule, enforced by a test that parses every import and fails naming the file and line.",
+      "Limits stated up front: it is a research prototype for localhost only, it detects numeric disagreement rather than reasoning errors, and a person decides which agent is right.",
+    ],
+    stack: ["Python", "FastAPI", "LangChain", "React", "SQLite", "SEC EDGAR / XBRL", "Ollama", "Gemini", "Tavily"],
+    github: "https://github.com/divij-pawar/mycroft-accountability",
+    links: [
+      { label: "Reference docs", href: "https://divij-pawar.github.io/mycroft-accountability/" },
+      { label: "Mycroft", href: "https://github.com/nikbearbrown/mycroft" },
+    ],
+  },
+  {
+    id: "signal-room",
+    title: "Signal Room: Alert to Root Cause",
+    shortTitle: "Signal Room",
+    category: "Incident response",
+    status: "in-progress",
+    description:
+      "A two-tier local LLM agent that triages telemetry in 4-minute batches, escalates real problems to a larger model for root-cause analysis, and posts the result to Slack.",
+    fullDescription:
+      "Built at the Boston Dell Technologies x NVIDIA BuilderBase AI Hackathon on Oct 3, 2026, with Advait Wakulkar and Derek King, going from brainstorm to a working build in under six hours. When production breaks, an SRE shouldn't have to dig through logs to find out why. Always-on watchers on each server stream logs to a local OpenTelemetry server. A small model (Qwen3 8B) scans them in 4-minute batches and escalates real problems to a larger one, which finds the root cause and alerts the team in Slack. The hackathon build ran local-first on a Dell Pro Max with GB10 with no cloud LLM calls, so logs stay inside the network. I'm now rebuilding it evaluation-first in the repo.",
+    results: [
+      "Telemetry is treated as data, never as instructions, and a secret scrubber runs over every field before it reaches a model or Slack.",
+      "An eval harness with scenario specs that carry ground truth, a replay runner, mechanical scoring with Wilson confidence intervals, and rule-based baselines the model agents have to beat.",
+      "A Drain3 log-template digest with cheap anomaly gating, so most windows never reach a model.",
+      "The root-cause agent is limited to allowlisted read-only tools, keeps an audit trail, and has its evidence checked by a verifier.",
+      "A replay UI built with Vite, React and shadcn/ui.",
+      "Status: the repo is at milestone 1. The model agents are tested against a scripted fake model only, there are no reported results yet, and the live telemetry pipeline and Slack delivery are not built.",
+    ],
+    stack: ["Python", "OpenTelemetry", "Qwen3", "Drain3", "Postgres", "OpenRouter", "React", "Vite", "shadcn/ui", "Slack"],
+    github: "https://github.com/divij-pawar/Signal-room",
+    links: [
+      { label: "LinkedIn post", href: "https://lnkd.in/p/exB2z998" },
+    ],
+  },
   {
     id: "proj1",
     title: "Bulwark: Real-Time Crypto Risk Management Platform",
@@ -169,6 +220,28 @@ export const projects: Project[] = [
     github: "https://github.com/divij-pawar/Bulwark",
   },
   {
+    id: "nanda-price-clocks",
+    title: "Dutch and Rising-Price Clocks for NANDA Town",
+    shortTitle: "NANDA price clocks",
+    category: "Protocols",
+    description:
+      "Two negotiation protocols, dutch.v1 and rising.v1, that settle what a buyer pays when a \"yes\" arrives after the posted price has already changed.",
+    fullDescription:
+      "My submission to the Hexaware x Project NANDA Fellowship Technical Challenge (Lab track, negotiation layer). Until now, agents in NANDA Town could only agree a price by haggling. This adds a seller-posted price that changes by a fixed step every tick, plus four scenarios, without changing anything that already exists. The question it tests: a buyer says yes to a price, but the message arrives late and the price has moved. Which price does the buyer pay? The pull request is open and in review.",
+    results: [
+      "Falling clock (dutch.v1): the sale happens at the price the buyer accepted, even if the message is late, as in Dutch flower auctions. It is safe because on a falling clock any earlier price is higher than today's.",
+      "Rising clock (rising.v1): an earlier price is now a bargain, so the price the buyer named is treated as a maximum. The sale happens at today's price if that is within it, and is refused with nothing charged if not, like a limit order.",
+      "In both, the buyer never pays more than agreed and the seller never sells below its current price. A made-up price is refused, and a repeated yes sells the item once.",
+      "Each rule ships with a deliberately wrong twin that differs in one function. The wrong falling-price rule sold at 1600 when the buyer agreed to 1800, and the town's existing money check still passed, because the books balance either way. Only the new price checks catch it.",
+      "The existing delay fault holds a yes for one second, which is four price changes, so no new fault code was needed.",
+    ],
+    stack: ["Protocol design", "Fault injection", "Scenario testing"],
+    github: "https://github.com/projnanda/nandatown/pull/306",
+    links: [
+      { label: "NANDA gallery entry", href: "https://nandatown.projectnanda.org/prgallery/submissions/306" },
+    ],
+  },
+  {
     id: "proj2",
     title: "Trump of the Day: AI News Archive",
     shortTitle: "Trump of the Day",
@@ -187,6 +260,72 @@ export const projects: Project[] = [
     github: "https://github.com/divij-pawar/trump-of-the-day",
     links: [
       { label: "Original server repo", href: "https://github.com/divij-pawar/trump-of-the-day-server" },
+    ],
+  },
+  {
+    id: "sift",
+    title: "Sift: A Private Job-Search Workbench",
+    shortTitle: "Sift",
+    category: "Developer tools",
+    description:
+      "A local job-search workbench that collects postings, scores them against your own notes, and tailors a resume and cover letter per job with Claude Code, using only bullets you have verified.",
+    fullDescription:
+      "Sift collects job postings into a SQLite database on your own computer, scores each one against your career notes, and tailors a resume and cover letter per job. Everything it writes about you comes from files you provide, and it never invents experience. It runs entirely on localhost, with no server, no account and no telemetry.",
+    results: [
+      "Collects from jobright.ai (through your own logged-in session), LinkedIn public search pages used logged out, Greenhouse, Lever and Ashby boards, Hacker News \"Who is hiring\" threads, the YC directory, and any link you paste.",
+      "Triage inbox with keyboard shortcuts, a skill-match score against your context, and filters for level, location, work model and sponsorship signals.",
+      "Tailoring runs in steps: a gap critique, questions for you, a rewrite that only selects your own verified bullets, an automatic check against resume and cover-letter rules, then versioned documents and an ATS-friendly PDF.",
+      "A kanban board and dashboard with follow-up reminders and a funnel chart, an optional read-only Gmail scan that sorts rejections and interview invites, and optional H-1B sponsorship ranking from DOL data.",
+    ],
+    stack: ["Python", "FastAPI", "Next.js", "SQLite", "Claude Code"],
+    github: "https://github.com/divij-pawar/Sift-agent",
+  },
+  {
+    id: "yt-dl-agent",
+    title: "yt-dl-agent: Spotify Links to a Local Music Library",
+    shortTitle: "yt-dl-agent",
+    category: "Developer tools",
+    images: [
+      "/projects/yt-dl-agent/request.png",
+      "/projects/yt-dl-agent/preview.png",
+      "/projects/yt-dl-agent/playlists.png",
+    ],
+    description:
+      "Turns Spotify playlists, albums and artists, pasted as links or asked for in plain words, into a tagged 320 kbps MP3 library that stays in sync and can feed Plex.",
+    fullDescription:
+      "Paste a Spotify link or ask for what you want, such as \"Tame Impala discography\". A small local model (Ollama) understands the request and shows what it understood before anything is queued. Each song is found on YouTube and checked against Spotify's title, artist and duration, downloaded as a 320 kbps MP3 with tags and album art, and filed as Artist/Album/NN - Title.",
+    results: [
+      "Matching checks duration and avoids live, cover, remix and sped-up versions. A song with no confident match is reported rather than downloaded wrong.",
+      "Playlists stay in sync: each gets an .m3u8 in Spotify's order, only new songs are fetched on a re-run, and nothing is downloaded twice, even across playlists and albums.",
+      "Playlists can be created in Plex through its API with their Spotify covers as posters, and an import command identifies, retags and files songs you already own, with undo.",
+      "A local web UI with previews, a live queue, run history and settings, plus a full command line. It needs no Spotify Premium.",
+    ],
+    stack: ["Python", "TypeScript", "Ollama", "FFmpeg", "Tavily", "Plex"],
+    github: "https://github.com/divij-pawar/yt-dl-agent",
+    links: [
+      { label: "Discwoman app", href: "https://github.com/divij-pawar/discwoman" },
+    ],
+  },
+  {
+    id: "discwoman",
+    title: "Discwoman: A Spotify-Style Android Music Player",
+    shortTitle: "Discwoman",
+    category: "Mobile",
+    status: "in-progress",
+    description:
+      "An Android music player, \"Discman but woman coded\", that plays your phone's music and your own servers, with downloads, device-to-device handoff and visualizers.",
+    fullDescription:
+      "A Spotify-style, dark-only, local-first Android app written in Kotlin. Every screen reads from a local database, so nothing waits on the network to render. It plays music stored on the phone and connects to Plex, Jellyfin and Subsonic or Navidrome servers, and it is the companion app for yt-dl-agent.",
+    results: [
+      "Your Library holds only what you keep, as in Spotify: playlists, Liked Songs, saved albums, followed artists and downloads.",
+      "Device handoff like Spotify Connect: with a yt-dl-agent account, phones and tablets signed in together show what the others are playing, and music can move between them with the same song, position and queue. Google Cast speakers work too.",
+      "Five visualizers (Winamp-style bars, oscilloscope, mirror, radial and wave), an equalizer, crossfade, a sleep timer, and offline downloads that re-sync when the server's song info changes.",
+      "Playlist ownership is explicit: yours, someone else's on the server (read-only), or synced from Spotify.",
+    ],
+    stack: ["Kotlin", "Android", "Room", "Plex", "Jellyfin", "Navidrome"],
+    github: "https://github.com/divij-pawar/discwoman",
+    links: [
+      { label: "yt-dl-agent", href: "https://github.com/divij-pawar/yt-dl-agent" },
     ],
   },
   {
@@ -217,18 +356,6 @@ export const projects: Project[] = [
       "A retrieval-augmented generation pipeline over PDF and JSON documents. It combines Chroma vector embeddings with Whoosh keyword search for hybrid retrieval, exposes the pipeline through a FastAPI backend, and offers a Streamlit front end for question answering.",
     stack: ["Python", "LangChain", "Chroma", "Whoosh", "FastAPI", "Streamlit"],
     github: "https://github.com/divij-pawar/Laangchain-rag",
-  },
-  {
-    id: "proj5",
-    title: "UniPath.io: Degree Planning Platform",
-    shortTitle: "UniPath.io",
-    category: "Full-stack",
-    description:
-      "A full-stack app where students map degree requirements, schedule classes across a whole degree, and share plans with peers or advisors.",
-    fullDescription:
-      "Students map degree requirements, schedule classes across their whole degree, define course dependencies, and share plans with peers or advisors. I built the backend on AWS Amplify, Lambda, and DynamoDB to serve course-schedule and degree-requirement data, implemented Google OAuth through Amplify's secrets-managed configuration, and contributed to parts of the React and Next.js front end.",
-    stack: ["React", "Next.js", "AWS Amplify", "Lambda", "DynamoDB", "Google OAuth", "Material-UI"],
-    github: "https://github.com/divij-pawar/UniPath.io",
   },
 ];
 

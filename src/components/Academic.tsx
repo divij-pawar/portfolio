@@ -83,6 +83,15 @@ export default function Academic() {
                         {x.stack.map(s => <span key={s} className="tag tag-sm">{s}</span>)}
                       </div>
                     )}
+                    {x.links && x.links.length > 0 && (
+                      <div className="tag-wrap" style={{ marginTop: '0.8rem' }}>
+                        {x.links.map(l => (
+                          <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="btn-line">
+                            {l.label} <span aria-hidden="true">↗</span>
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}

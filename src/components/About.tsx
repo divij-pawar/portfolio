@@ -52,7 +52,7 @@ export default function About() {
               <p className="about-p">
                 Outside of work I build side projects that stress the same skills at
                 smaller scale: a pre-trade risk gateway in Go, a news archive with
-                semantic search, and a degree-planning platform.
+                semantic search, and a local-first job-search workbench.
               </p>
             </div>
           </Reveal>

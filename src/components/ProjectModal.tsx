@@ -33,7 +33,7 @@ export default function ProjectModal({ project, onClose }: Props) {
           {hasImages && (
             <div style={{ padding: '1.2rem 1.8rem 0' }}>
               <p className="font-mono" style={{ fontSize: '0.65rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '0.6rem' }}>
-                Photos
+                Screenshots
               </p>
               <div style={{
                 display: 'grid',

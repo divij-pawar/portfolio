@@ -40,6 +40,8 @@ export interface Experience {
   summary?: string;
   responsibilities: string[];
   stack?: string[];
+  /** Related repos or write-ups, shown under the bullets. */
+  links?: ProjectLink[];
 }
 
 export interface Education {
