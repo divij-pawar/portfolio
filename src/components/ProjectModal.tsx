@@ -39,31 +39,38 @@ export default function ProjectModal({ project, onClose }: Props) {
                 display: 'grid',
                 gridTemplateColumns: project.images!.length === 1
                   ? '1fr'
-                  : project.images!.length === 2
+                  : project.images!.length === 2 || project.images!.length === 3
                   ? '1fr 1fr'
                   : 'repeat(3, 1fr)',
                 gap: '0.5rem',
               }}>
-                {project.images!.map((src, idx) => (
-                  <div
-                    key={idx}
-                    onClick={() => setLightboxSrc(src)}
-                    style={{
-                      borderRadius: 3,
-                      overflow: 'hidden',
-                      border: '1px solid var(--border)',
-                      cursor: 'zoom-in',
-                      aspectRatio: '4/3',
-                    }}
-                    className="gallery-tile"
-                  >
-                    <img
-                      src={src}
-                      alt={`${project.title} photo ${idx + 1}`}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 0.3s ease' }}
-                    />
-                  </div>
-                ))}
+                {project.images!.map((src, idx) => {
+                  // With three or more images the first one leads on its own
+                  // row at 16:9 and is shown whole, so a diagram or wide
+                  // screenshot is not cropped to fit the small tiles.
+                  const lead = idx === 0 && project.images!.length >= 3;
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => setLightboxSrc(src)}
+                      style={{
+                        borderRadius: 3,
+                        overflow: 'hidden',
+                        border: '1px solid var(--border)',
+                        cursor: 'zoom-in',
+                        aspectRatio: lead ? '16/9' : '4/3',
+                        gridColumn: lead ? '1 / -1' : undefined,
+                      }}
+                      className="gallery-tile"
+                    >
+                      <img
+                        src={src}
+                        alt={`${project.title} image ${idx + 1}`}
+                        style={{ width: '100%', height: '100%', objectFit: lead ? 'contain' : 'cover', display: 'block', transition: 'transform 0.3s ease' }}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
