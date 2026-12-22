@@ -1,0 +1,1337 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THEME: ereader
+
+   An e-ink reading surface. Flat paper, hard rules, no shadows, almost no
+   radius. Hierarchy is carried by weight, size and rule weight rather than
+   by colour or elevation, which is what lets it stay high contrast.
+
+   Every colour below is measured, not eyeballed:
+     ink    #0E0E0E on paper  17.22:1
+     mute   #5E5E5E on paper   5.78:1   (the mockup used #767676, which is
+                                         4.05:1 and fails body text)
+     accent #275F9C on paper   5.85:1, and 5.44:1 on --paper-2
+   Pink and yellow from the reference reach 2.27:1 and 1.50:1, so they are
+   decorative only and never carry text on paper.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Type ── */
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body:    'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --mono:    'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* ── Surfaces ── */
+  --paper:   #F2F2F0;
+  --paper-2: #EAEAE7;
+  --surface: #FBFBFA;
+
+  /* ── Ink ── */
+  --ink:   #0E0E0E;
+  --ink-2: #5E5E5E;
+
+  /* ── Rules ── */
+  --rule:        #C9C9C4;
+  --rule-soft:   #DCDCD8;
+  --rule-strong: var(--ink);
+  --rule-w: 1px;
+
+  /* Sharp by default. 2px is the most any corner gets. */
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-pill: 0px;
+
+  /* Elevation is not part of this theme. The tokens stay defined so older
+     call sites resolve to nothing rather than to an invalid value. */
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-hard-sm: none;
+  --shadow-hard: none;
+  --shadow-hard-lg: none;
+
+  /* ── Semantic aliases ── */
+  --bg:            var(--paper);
+  --bg-alt:        var(--paper-2);
+  --text:          var(--ink);
+  --muted:         var(--ink-2);
+  --border:        var(--rule);
+  --border-2:      #B5B5AF;
+  --border-strong: var(--ink);
+  --border-input:  #9E9E98;
+
+  --accent:       #275F9C;   /* 5.44:1 on the darkest ground, --paper-2 */
+  --accent-lg:    #275F9C;
+  --accent-fill:  var(--ink);
+  --accent-on:    #FFFFFF;
+  --accent-bg:    #E8EEF6;
+  --accent-light: #E8EEF6;
+
+  /* Decorative only, never under text. */
+  --hot:    #D98CA6;
+  --mark:   #E8C547;
+
+  --danger: #A32018;
+}
+
+html.dark {
+  --paper:   #121211;
+  --paper-2: #1A1A18;
+  --surface: #1A1A18;
+
+  --ink:   #EDEDEA;
+  --ink-2: #9A9A95;
+
+  --rule:        #34342F;
+  --rule-soft:   #262622;
+  --rule-strong: var(--ink);
+
+  --border:        var(--rule);
+  --border-2:      #4A4A43;
+  --border-strong: var(--ink);
+  --border-input:  #56564E;
+
+  --accent:      #3E85D0;
+  --accent-lg:   #3E85D0;
+  --accent-fill: var(--ink);
+  --accent-on:   #121211;
+  --accent-bg:   #1B2533;
+  --accent-light:#1B2533;
+
+  --hot:  #D98CA6;
+  --mark: #E8C547;
+
+  --danger: #E2726A;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+html, body { overflow-x: hidden; width: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'kern' 1;
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-2); border: 3px solid var(--bg); }
+
+::selection { background: var(--mark); color: #0E0E0E; }
+
+/* ── TYPE PRIMITIVES ──────────────────────────────────────────────────────
+   Caps are used for anything short: labels, nav, meta, headings, card
+   titles. Running prose stays sentence case and ragged right. All-caps
+   justified body is materially slower to read, which works against the
+   point of a reading layout.
+   ────────────────────────────────────────────────────────────────────── */
+
+.font-display {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.font-mono {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The bracket label, as in the mockup: [.ABOUT ] */
+.label {
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+  display: inline-block;
+  margin: 0;
+}
+.label::before { content: "[."; }
+.label::after  { content: " ]"; }
+
+.heading {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin: 0 0 1.6rem;
+}
+
+.prose-p {
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--muted);
+  max-width: 68ch;
+}
+.prose-p strong { color: var(--text); font-weight: 600; }
+
+/* ── SECTION FRAME ────────────────────────────────────────────────────────
+   Every section opens with a bracket label on the left and, per the site
+   map, a button to the gallery on the right, sitting on a heavy rule.
+   ────────────────────────────────────────────────────────────────────── */
+
+.section-pad { padding: 4.5rem 0; }
+.section-alt { background: var(--bg-alt); }
+
+.sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.7rem;
+  border-bottom: 2px solid var(--rule-strong);
+  margin-bottom: 2.2rem;
+}
+
+/* ── BUTTONS ──────────────────────────────────────────────────────────── */
+
+.btn-primary,
+.btn-ghost,
+.btn-line {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.6rem 1.1rem;
+  border-radius: 0;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--accent-on);
+  border: 1px solid var(--ink);
+}
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--ink);
+}
+.btn-ghost:hover { background: var(--ink); color: var(--accent-on); }
+
+/* Underline only, for links inside running text and card footers. */
+.btn-line {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent);
+}
+.btn-line:hover { color: var(--text); border-bottom-color: var(--text); }
+
+/* ── CARDS ────────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  transition: border-color 0.15s ease;
+}
+.card:hover { border-color: var(--ink); }
+
+.tag {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.5rem;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tag-sm { font-size: 0.6rem; padding: 0.12rem 0.42rem; }
+.tag-accent { border-color: var(--accent); color: var(--accent); }
+
+.tag-wrap { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ── NAV ──────────────────────────────────────────────────────────────── */
+
+.nav-base {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  background: transparent;
+  transition: background 0.2s, border-color 0.2s;
+  border-bottom: 1px solid transparent;
+}
+.nav-scrolled {
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ink);
+}
+
+.nav-logo {
+  display: block;
+  width: 40px; height: 40px;
+  padding: 0; flex-shrink: 0;
+  border: none; background: none; cursor: pointer; line-height: 0;
+}
+.nav-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.nav-link {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 0.15rem 0;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-link:hover { color: var(--text); }
+.nav-link-active { color: var(--text); border-bottom-color: var(--ink); }
+
+.theme-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+.theme-toggle:hover { border-color: var(--ink); }
+
+.mobile-menu { background: var(--bg); border-top: 1px solid var(--ink); }
+.mobile-link {
+  display: block; width: 100%; text-align: left;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.8rem 1.5rem;
+  background: none; border: none;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+.mobile-link:hover { color: var(--text); }
+
+/* ── INDEX (the landing screen) ───────────────────────────────────────────
+   Map panel 1: name and avatar, the three jump buttons, and two live
+   panels on the right.
+   ────────────────────────────────────────────────────────────────────── */
+
+.idx {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid var(--rule-strong);
+  padding: 7rem 0 3.5rem;
+}
+
+.idx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(220px, 0.72fr);
+  gap: 2.6rem;
+  width: 100%;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .idx-grid { grid-template-columns: 1fr; gap: 2.4rem; }
+}
+
+.idx-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.6rem;
+}
+
+/* Copy on the left, photo on its own column to the right. Centring the
+   photo against the full copy block is what puts it in the gap beside the
+   role line and the buttons, instead of leaving a hole under the name. */
+.idx-left {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2.2rem;
+  align-items: center;
+}
+.idx-copy { min-width: 0; }
+
+@media (max-width: 820px) {
+  .idx-left { grid-template-columns: 1fr; gap: 1.6rem; }
+}
+
+.idx-name {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.idx-role {
+  font-family: var(--display);
+  font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--rule-strong);
+}
+
+.idx-sub {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 0.9rem;
+  max-width: 60ch;
+}
+
+.idx-cta { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.8rem; }
+
+.idx-avatar {
+  width: clamp(150px, 23vw, 320px);
+  height: clamp(150px, 23vw, 320px);
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface);
+  line-height: 0;
+}
+.idx-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* The two right-hand panels: currently building, most recent writing. */
+.idx-side { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.info-card {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: 0.75rem 0.9rem;
+  transition: border-color 0.15s;
+}
+.info-card:hover { border-color: var(--ink); }
+
+.info-card-label {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* These panels sit beside the name, so they are deliberately quiet: small
+   type, and a cap on how many lines a long title or blurb may take. Without
+   the clamp one project title ran to five lines of caps and swamped the
+   whole screen. */
+.info-card-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.info-card-desc {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.35rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.info-card-link {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 0.55rem;
+  border: none;
+  border-bottom: 1px solid var(--accent);
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.info-card-link:hover { color: var(--text); border-bottom-color: var(--text); }
+
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* Fact table under the index copy. */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  margin-top: 2.4rem;
+  border-top: 2px solid var(--rule-strong);
+}
+/* Sized to their content rather than stretched across the column: with
+   only two tiles left, flex-grow spread them over 800px of empty paper. */
+.stat-tile {
+  flex: 0 0 auto;
+  min-width: 128px;
+  padding: 0.9rem 1.6rem 0.9rem 0;
+  border-right: 1px solid var(--rule);
+}
+.stat-tile:last-child { border-right: none; }
+.stat-tile dt {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stat-tile dd {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-top: 0.2rem;
+}
+
+/* ── ABOUT ────────────────────────────────────────────────────────────────
+   Map panel 2: copy either side of a round portrait.
+   ────────────────────────────────────────────────────────────────────── */
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1.9rem;
+  align-items: center;
+}
+@media (max-width: 860px) {
+  .about-grid { grid-template-columns: 1fr; gap: 1.8rem; justify-items: center; }
+  .about-col { max-width: 62ch; }
+}
+
+.about-portrait {
+  width: clamp(230px, 29vw, 380px);
+  height: clamp(230px, 29vw, 380px);
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+  background: var(--surface);
+  line-height: 0;
+  flex-shrink: 0;
+}
+.about-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.about-p {
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 0.9rem;
+}
+.about-p:last-child { margin-bottom: 0; }
+.about-p strong { color: var(--text); font-weight: 600; }
+
+/* Kept for the photo markup still used on the post pages. */
+.photo-frame { border-radius: 0; overflow: hidden; border: 1px solid var(--rule); line-height: 0; }
+.photo-frame img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+.photo-frame-empty {
+  aspect-ratio: 3 / 4;
+  border: 1px dashed var(--border-2);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.photo-frame-empty span {
+  font-family: var(--mono);
+  font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+
+/* ── ENTRY LIST ───────────────────────────────────────────────────────────
+   The numbered row used for education, work and publications:
+   index | content | year
+   ────────────────────────────────────────────────────────────────────── */
+
+.entries { list-style: none; }
+.entry {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 1.2rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.entry:first-child { border-top: 1px solid var(--rule); }
+@media (max-width: 560px) {
+  .entry { grid-template-columns: 26px minmax(0, 1fr); gap: 0.8rem; }
+  .entry-year { grid-column: 2; text-align: left; }
+}
+
+.entry-num,
+.entry-year {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding-top: 0.22rem;
+  white-space: nowrap;
+}
+.entry-year { text-align: right; }
+
+.entry-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.entry-sub {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+.entry-body { font-size: 0.88rem; line-height: 1.6; color: var(--muted); margin-top: 0.6rem; }
+.entry-bullets { list-style: none; margin-top: 0.6rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.entry-bullets li {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
+  padding-left: 1rem;
+  position: relative;
+}
+.entry-bullets li::before {
+  content: "—";
+  position: absolute; left: 0;
+  color: var(--border-2);
+}
+
+/* ── ACADEMIC & PROFESSIONAL ──────────────────────────────────────────────
+   Map panel 2b: degrees on the left, work and publications on the right.
+   ────────────────────────────────────────────────────────────────────── */
+
+.acad-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 3rem;
+}
+@media (max-width: 900px) { .acad-grid { grid-template-columns: 1fr; gap: 2.4rem; } }
+
+.col-head {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 1.1rem;
+}
+.col-block + .col-block { margin-top: 2.4rem; }
+
+/* Gridlines are drawn as per-cell borders rather than as a coloured
+   container showing through 1px gaps. The gap trick leaves the container
+   colour exposed as a solid block wherever the last row is not full, which
+   is what put a grey rectangle beside the fifth post. */
+
+/* ── PROJECTS ─────────────────────────────────────────────────────────── */
+
+.proj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+.proj-tile {
+  background: var(--surface);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+  border: none;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  transition: background 0.15s ease;
+  min-height: 190px;
+}
+.proj-tile:hover { background: var(--bg-alt); }
+.proj-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.proj-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.proj-tile-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.proj-tile-desc {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--muted);
+  flex: 1;
+}
+
+.proj-tile-foot {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-top: auto;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+/* ── SKILLS ───────────────────────────────────────────────────────────── */
+
+.skill-row { padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+.skill-row:first-child { border-top: 1px solid var(--rule); }
+.skill-cat {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+/* ── CONTACT ──────────────────────────────────────────────────────────── */
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+.contact-link {
+  background: var(--surface);
+  padding: 1.1rem 1.2rem;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  transition: background 0.15s ease;
+}
+.contact-link:hover { background: var(--bg-alt); }
+.contact-link-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contact-link-val {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.contact-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── FOOTER ───────────────────────────────────────────────────────────── */
+
+.site-footer {
+  border-top: 2px solid var(--rule-strong);
+  padding: 1.1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── MODAL ────────────────────────────────────────────────────────────── */
+
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: color-mix(in srgb, #0E0E0E 55%, transparent);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+}
+.modal-box {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+/* ── GALLERY ──────────────────────────────────────────────────────────────
+   Now its own destination at #/gallery, reached by the button in each
+   section header, as the site map draws it.
+   ────────────────────────────────────────────────────────────────────── */
+
+.gal-page { padding: 7rem 0 4rem; }
+
+.gal-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.gal-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+.gal-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-alt);
+  border: 1px solid var(--ink);
+  overflow: hidden;
+}
+.gal-slide {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.gal-slide-on { opacity: 1; pointer-events: auto; }
+.gal-slide img, .gal-slide video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.gal-play, .gal-thumb-play {
+  position: absolute;
+  top: 0.6rem; left: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--accent-on);
+  padding: 0.15rem 0.4rem;
+  pointer-events: none;
+}
+
+.gal-arrow {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+.gal-arrow:hover { background: var(--ink); color: var(--accent-on); }
+.gal-arrow-l { left: 0.7rem; }
+.gal-arrow-r { right: 0.7rem; }
+
+.gal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.gal-caption { font-size: 0.86rem; color: var(--muted); }
+.gal-bar-right { display: flex; align-items: center; gap: 0.8rem; }
+.gal-count {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.gal-pause {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--text);
+  padding: 0.28rem 0.6rem;
+  cursor: pointer;
+}
+.gal-pause:hover { border-color: var(--ink); }
+
+.gal-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  margin-top: 1.2rem;
+}
+.gal-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.gal-thumb img, .gal-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-thumb:hover { opacity: 1; }
+.gal-thumb-on { opacity: 1; outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* Manual viewer */
+.gal-modal {
+  position: fixed; inset: 0; z-index: 120;
+  background: color-mix(in srgb, #0E0E0E 93%, transparent);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+}
+.gal-modal-inner { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 0.8rem; }
+.gal-modal-top { display: flex; justify-content: space-between; align-items: center; }
+.gal-modal-top .gal-count { color: rgba(255,255,255,0.72); }
+.gal-modal-close {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.4);
+  color: #fff;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+}
+.gal-modal-close:hover { background: rgba(255,255,255,0.12); }
+.gal-modal-stage { display: flex; align-items: center; gap: 0.8rem; position: relative; }
+.gal-modal-stage .gal-arrow {
+  position: static; transform: none;
+  background: transparent; border-color: rgba(255,255,255,0.4); color: #fff;
+}
+.gal-modal-stage .gal-arrow:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.gal-modal-media { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.gal-modal-media img, .gal-modal-media video { max-width: 100%; max-height: 72vh; object-fit: contain; display: block; }
+.gal-modal-caption { font-size: 0.85rem; color: rgba(255,255,255,0.8); text-align: center; }
+
+@media (max-width: 620px) {
+  .gal-modal-stage { flex-direction: column; }
+  .gal-modal-stage .gal-arrow { position: absolute; top: 40%; }
+  .gal-modal-stage .gal-arrow-l { left: 0; }
+  .gal-modal-stage .gal-arrow-r { right: 0; }
+}
+
+.gallery-tile { position: relative; overflow: hidden; }
+
+/* ── UTILITIES carried over ───────────────────────────────────────────── */
+.mx-auto { margin-left: auto; margin-right: auto; }
+.w-fit { width: fit-content; }
+.text-center { text-align: center; }
+.text-accent { color: var(--accent); }
+.mt-3 { margin-top: 0.75rem; }
+.mt-16 { margin-top: 4rem; }
+
+/* Motion is decoration here; the layout never depends on it. */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ── KEYWORD COLOURS ──────────────────────────────────────────────────────
+   Phrases inside the body copy take a colour, as in the reference layout.
+
+   The Saphinka swatches are all pastels, and on this paper nine of the ten
+   fail as text: pistachio 1.24:1, sunshine 1.26:1, cloud 1.37:1, succulent
+   1.50:1, tangerine 1.60:1, peony 1.67:1, sky 1.90:1, tulip 2.67:1, poppy
+   3.09:1. Only eggplant passes, at 7.88:1. Since these are the emphasised
+   words, leaving them pale would make the most important text the hardest
+   to read.
+
+   So light mode holds each hue and drives lightness down to 4.5:1, and dark
+   mode uses the swatches exactly as supplied, where all of them clear 5:1
+   on the dark ground. Cloud and sky converge on the same blue once darkened,
+   as do pistachio and succulent, so one of each pair is kept.
+
+   The light values are measured against all three light grounds — --paper,
+   --surface and --paper-2. Checking only the first two put three keywords at
+   4.2:1 inside the section-alt blocks, which an audit of the rendered page
+   caught.
+   ────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --kw-blue:     #275F9C;   /* sky / cloud  — 5.44:1 */
+  --kw-pink:     #C81E6C;   /* tulip        — 4.52:1 */
+  --kw-green:    #6A6E0C;   /* succulent    — 4.53:1 */
+  --kw-amber:    #985C04;   /* tangerine    — 4.50:1 */
+  --kw-orange:   #B24914;   /* poppy        — 4.52:1 */
+  --kw-eggplant: #6D3A52;   /* eggplant     — 7.33:1, as supplied */
+}
+
+html.dark {
+  /* The palette as sent, which is what it was designed for. */
+  --kw-blue:     #94B2ED;   /*  8.18:1 */
+  --kw-pink:     #DA74A3;   /*  5.82:1 */
+  --kw-green:    #C9CE67;   /* 10.38:1 */
+  --kw-amber:    #F8B553;   /*  9.73:1 */
+  --kw-orange:   #D96A33;   /*  5.03:1 */
+  --kw-eggplant: #CA5D90;   /*  4.55:1 — lightened; the original is 1.6:1 here */
+}
+
+/* Weight does the emphasising along with hue, so the colour is never the
+   only thing marking a keyword. That keeps the emphasis legible to anyone
+   who cannot separate these hues. */
+.kw { font-weight: 600; color: var(--text); }
+.kw-blue     { color: var(--kw-blue); }
+.kw-pink     { color: var(--kw-pink); }
+.kw-green    { color: var(--kw-green); }
+.kw-amber    { color: var(--kw-amber); }
+.kw-orange   { color: var(--kw-orange); }
+.kw-eggplant { color: var(--kw-eggplant); }
+
+/* Marker-pen variant: pastel behind ink, for a whole phrase. The fill is
+   decorative, so the text on it stays --ink and keeps its own contrast. */
+.kw-mark {
+  font-weight: 600;
+  color: #0E0E0E;
+  padding: 0 0.22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.kw-mark-sunshine { background: #F4D77A; }
+.kw-mark-peony    { background: #E9ACC8; }
+.kw-mark-cloud    { background: #BFD1F4; }
+.kw-mark-pistachio{ background: #DAE097; }
+
+/* ── WRITING CARDS ────────────────────────────────────────────────────────
+   Map panel 3. Same ruled-table trick as the project grid: the cards sit on
+   a 1px gap and the grid's own background shows through, so the row reads as
+   one block rather than four floating boxes.
+   ────────────────────────────────────────────────────────────────────── */
+
+.write-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+.write-card {
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  transition: background 0.15s ease;
+}
+.write-card:hover { background: var(--bg-alt); }
+.write-card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.write-card-cover {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+  line-height: 0;
+  background: var(--bg-alt);
+}
+.write-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.write-card-body {
+  padding: 1rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.write-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.write-card-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.write-card-excerpt {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--muted);
+  flex: 1;
+}
+
+.write-card-link {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-top: auto;
+}
+
+/* Inline code inside running copy, used by the empty states. */
+code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--bg-alt);
+  border: 1px solid var(--rule);
+  padding: 0.05em 0.3em;
+}
+
+/* ── ACADEMIC, RESTACKED ──────────────────────────────────────────────────
+   The three-column version put a two-entry list beside a very long one, so
+   the left side ran dry while the right kept going. Each block now runs full
+   width and they stack, with dates and numbering in a narrow rail and the
+   prose capped at a readable measure.
+   ────────────────────────────────────────────────────────────────────── */
+
+.acad-block + .acad-block { margin-top: 3.2rem; }
+
+/* Two degrees, side by side, as one ruled pair. */
+.edu-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+.edu-card {
+  background: var(--surface);
+  padding: 1.2rem 1.3rem;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.edu-year {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* A full-width entry: rail on the left, content on the right. */
+.entry-wide {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.entry-wide:first-child { border-top: 1px solid var(--rule); }
+
+.entry-rail { display: flex; flex-direction: column; gap: 0.22rem; }
+.entry-period,
+.entry-place {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.entry-place { font-size: 0.62rem; }
+
+/* Full width would otherwise give 140-character lines. */
+.entry-main { max-width: 78ch; }
+
+@media (max-width: 760px) {
+  .entry-wide { grid-template-columns: 1fr; gap: 0.7rem; }
+  .entry-rail { flex-direction: row; gap: 0.8rem; flex-wrap: wrap; align-items: baseline; }
+}
+
+/* ── PROJECT TILE PREVIEW ─────────────────────────────────────────────────
+   One frame per tile, bled to the tile edges with negative margins so the
+   image sits flush without restructuring the tile's padding.
+   ────────────────────────────────────────────────────────────────────── */
+
+.proj-tile-cover {
+  margin: -1.2rem -1.2rem 0.35rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-alt);
+  line-height: 0;
+}
+.proj-tile-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── LOGO + ARCHIVE ───────────────────────────────────────────────────────
+   The nav mark is a photo here rather than a drawing, so it is cropped round.
+   The archive is the compact ruled list of smaller repos under the project
+   tiles.
+   ────────────────────────────────────────────────────────────────────── */
+.nav-logo img { border-radius: 50%; object-fit: cover; border: 1px solid var(--rule-strong); }
+
+.archive { margin-top: 3rem; }
+.archive-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2rem 2.4rem;
+}
+.archive-group ul { list-style: none; margin: 0; padding: 0; }
+.archive-group-name {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--rule-strong);
+}
+.archive-item {
+  display: block;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  color: inherit;
+}
+.archive-item-name {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--text);
+}
+.archive-item-blurb {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.archive-item:hover .archive-item-name { color: var(--accent); }
+
+/* The email address is the longest value in the row; give its tile two
+   columns on wide screens so it never breaks mid-word. */
+@media (min-width: 900px) {
+  .contact-link:first-child { grid-column: span 2; }
+}

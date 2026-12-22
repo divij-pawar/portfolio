@@ -1,0 +1,90 @@
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  /** Short label for tiles and the index panel. Falls back to `title`,
+   *  which stays the full line shown in the modal. */
+  shortTitle?: string;
+  category: string;
+  thumbnail?: string;
+  images?: string[];      // preview frame in the tile + gallery in the modal
+  stack?: string[];       // tags shown at the bottom of the modal
+  description: string;
+  fullDescription: string;
+  /** Leave unset when the status is not worth stating; the tile then shows
+   *  only the "Open" cue. */
+  status?: 'complete' | 'in-progress';
+  /** Each of these is optional and an empty list is skipped, so a project
+   *  only shows the blocks it actually has something to say in. */
+  objectives?: string[];
+  results?: string[];
+  keyTakeaways?: string[];
+  goals?: string[];
+  github?: string;
+  /** Extra links shown beside the GitHub button, e.g. a second repo or a demo. */
+  links?: ProjectLink[];
+}
+
+export interface Experience {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  /** One-line framing shown above the bullets. */
+  summary?: string;
+  responsibilities: string[];
+  stack?: string[];
+}
+
+export interface Education {
+  id: string;
+  degree: string;
+  institution: string;
+  location: string;
+  graduationDate: string;
+  gpa?: string;
+  honors?: string[];
+  courses?: string[];
+}
+
+export interface Skill {
+  category: string;
+  items: string[];
+}
+
+/** A smaller repo from the archive list under the project tiles. */
+export interface ArchiveItem {
+  name: string;
+  blurb: string;
+  href: string;
+  group: 'AI & ML' | 'Trading & finance' | 'Systems & data' | 'Web & utilities';
+}
+
+/** A hand-written article that lives in this repo as a markdown file. */
+export interface BlogPost {
+  slug: string;            // filename without .md, also the URL: #/blog/<slug>
+  title: string;
+  date: string;            // ISO, e.g. 2026-08-15
+  excerpt: string;         // falls back to the first paragraph
+  tags: string[];
+  cover?: string;          // path under /public, e.g. /blog/rover.jpg
+  coverAlt?: string;
+  draft: boolean;          // draft: true keeps it off the live site
+  readingTime: number;     // minutes
+  body: string;            // markdown, frontmatter stripped
+}
+
+/** A post pulled from the Substack feed. It opens on Substack itself. */
+export interface SubstackPost {
+  title: string;
+  link: string;
+  date: string;
+  excerpt: string;
+  image?: string;
+}
