@@ -100,3 +100,19 @@ export type EducationEntry = Omit<Education, 'id'>;
 export type SkillEntry = Skill & { order: number };
 /** `order` ranks a repo within its group; lower comes first. */
 export type ArchiveEntry = ArchiveItem & { order?: number };
+
+/** Where a piece of writing lives. Articles are markdown files in this repo;
+ *  the others are posts elsewhere that the site links out to. */
+export type WritingSource = 'Article' | 'Substack' | 'LinkedIn';
+
+/** A post elsewhere, written up as a file in src/content/writing/. */
+export interface WritingEntry {
+  title: string;
+  date: string;          // ISO, e.g. 2026-05-04
+  excerpt: string;
+  href: string;          // full URL of the post
+  source: Exclude<WritingSource, 'Article'>;
+  cover?: string;        // path under /public
+  coverAlt?: string;
+  readingTime?: number;  // minutes
+}

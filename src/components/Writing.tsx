@@ -3,15 +3,16 @@ import { personalInfo } from '../data/portfolioData';
 import { formatDate } from '../lib/posts';
 import { useWriting, type WritingItem } from '../lib/writing';
 import { navigate } from '../lib/useHashRoute';
+import type { WritingSource } from '../types';
 import SectionHead from './SectionHead';
 
-type Filter = 'all' | 'Article' | 'Substack';
+type Filter = 'all' | WritingSource;
 
-const TABS: { id: Filter; label: string }[] = [
-  { id: 'all',      label: 'All' },
-  { id: 'Article',  label: 'Articles' },
-  { id: 'Substack', label: 'Substack' },
-];
+const LABELS: Record<WritingSource, string> = {
+  Article: 'Articles',
+  Substack: 'Substack',
+  LinkedIn: 'LinkedIn',
+};
 
 function Card({ p }: { p: WritingItem }) {
   const body = (
@@ -33,7 +34,7 @@ function Card({ p }: { p: WritingItem }) {
         <p className="write-card-excerpt">{p.excerpt}</p>
 
         <p className="write-card-link">
-          {p.external ? 'Read on Substack' : 'Read'} <span aria-hidden="true">{p.external ? '↗' : '→'}</span>
+          {p.external ? `Read on ${p.source}` : 'Read'} <span aria-hidden="true">{p.external ? '↗' : '→'}</span>
         </p>
       </div>
     </>
@@ -70,7 +71,13 @@ export default function Writing() {
   const [filter, setFilter] = useState<Filter>('all');
   const { items, state } = useWriting();
 
-  const hasArticles = items.some(i => i.source === 'Article');
+  // A filter only earns its place once there is more than one kind of thing
+  // to filter between.
+  const sources = [...new Set(items.map(i => i.source))];
+  const tabs: { id: Filter; label: string }[] = [
+    { id: 'all', label: 'All' },
+    ...sources.map(s => ({ id: s, label: LABELS[s] })),
+  ];
   const shown = useMemo(
     () => (filter === 'all' ? items : items.filter(i => i.source === filter)),
     [items, filter],
@@ -80,11 +87,9 @@ export default function Writing() {
     <section id="writing" className="section-pad">
       <div className="max-w-6xl mx-auto px-6">
         <SectionHead num="05" label="Writing">
-          {/* The filter only earns its place once there is something to
-              filter between. */}
-          {hasArticles && (
+          {sources.length > 1 && (
             <div className="gal-tabs">
-              {TABS.map(t => (
+              {tabs.map(t => (
                 <button
                   key={t.id}
                   onClick={() => setFilter(t.id)}
