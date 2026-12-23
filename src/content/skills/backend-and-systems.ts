@@ -20,6 +20,11 @@ const skillGroup: SkillEntry = {
     "SysV message queues",
     "WebSockets",
   ],
+  match: {
+    "REST APIs": ["REST"],
+    "Event-driven microservices": ["event-driven", "microservices"],
+    "WebSockets": ["WebSocket"],
+  },
 };
 
 export default skillGroup;

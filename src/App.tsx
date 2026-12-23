@@ -42,8 +42,8 @@ export default function App() {
             <About />
             <Academic />
             <Projects />
-            <Toolbox />
             <Writing />
+            <Toolbox />
             <Contact />
           </>
         )}

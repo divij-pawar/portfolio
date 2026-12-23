@@ -65,7 +65,7 @@ export default function Academic() {
             <p className="col-head">Professional work</p>
             <ul className="entries">
               {experience.map((x, i) => (
-                <li key={x.id} className="entry-wide">
+                <li key={x.id} id={`role-${x.id}`} className="entry-wide">
                   <div className="entry-rail">
                     <span className="entry-num">{pad(i)}</span>
                     <span className="entry-period">{x.startDate} – {x.endDate}</span>

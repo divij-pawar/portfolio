@@ -5,13 +5,13 @@ import { resume } from '../lib/resume';
 
 /* The site map draws arrows out of the nav, so there is one link per group.
    `covers` is every section a link owns, which keeps the right one lit while
-   you scroll through the rest of its group. Projects and the toolbox sit
-   under Work. */
+   you scroll through the rest of its group. */
 const LINKS = [
   { target: 'about',    label: 'About',      covers: ['about'] },
   { target: 'academic', label: 'Background', covers: ['academic'] },
-  { target: 'projects', label: 'Work',       covers: ['projects', 'toolbox'] },
+  { target: 'projects', label: 'Work',       covers: ['projects'] },
   { target: 'writing',  label: 'Writing',    covers: ['writing'] },
+  { target: 'toolbox',  label: 'Toolbox',    covers: ['toolbox'] },
   { target: 'contact',  label: 'Contact',    covers: ['contact'] },
 ];
 

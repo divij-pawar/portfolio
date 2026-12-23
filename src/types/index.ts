@@ -58,6 +58,10 @@ export interface Education {
 export interface Skill {
   category: string;
   items: string[];
+  /** Extra or replacement search terms for items whose label does not appear
+   *  verbatim in the write-ups, e.g. "REST APIs" -> ["REST"]. Used by the
+   *  toolbox to find where a tool was used. */
+  match?: Record<string, string[]>;
 }
 
 /** A smaller repo from the archive list under the project tiles. */

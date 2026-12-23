@@ -16,6 +16,10 @@ const skillGroup: SkillEntry = {
     "ETL",
     "Real-time risk engines (P&L, SPAN margin, Greeks)",
   ],
+  match: {
+    "FERPA-compliant access control": ["FERPA"],
+    "Data migration & reconciliation": ["migration", "reconciliation"],
+  },
 };
 
 export default skillGroup;

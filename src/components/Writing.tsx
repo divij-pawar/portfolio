@@ -86,7 +86,7 @@ export default function Writing() {
   return (
     <section id="writing" className="section-pad">
       <div className="max-w-6xl mx-auto px-6">
-        <SectionHead num="05" label="Writing">
+        <SectionHead num="04" label="Writing">
           {sources.length > 1 && (
             <div className="gal-tabs">
               {tabs.map(t => (

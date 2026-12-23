@@ -22,6 +22,10 @@ const skillGroup: SkillEntry = {
     "PEFT / LoRA",
     "scikit-learn",
   ],
+  match: {
+    "Multi-agent orchestration": ["multi-agent"],
+    "RAG": ["RAG", "retrieval-augmented generation"],
+  },
 };
 
 export default skillGroup;

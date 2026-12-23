@@ -16,6 +16,9 @@ const skillGroup: SkillEntry = {
     "k6",
     "Neon Postgres",
   ],
+  match: {
+    "GCP Cloud Run": ["GCP", "Cloud Run"],
+  },
 };
 
 export default skillGroup;
